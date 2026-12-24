@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b14">
+<title>СЕГОДНИК</title>
+<style>
+:root{color-scheme:dark;--bg:#090b14;--panel:#121626;--panel2:#191f33;--line:#292f49;--text:#f4f5ff;--muted:#9299b5;--purple:#8b6cff;--cyan:#5de1df;--red:#ff718e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#29204e 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.app{max-width:520px;margin:auto;padding:env(safe-area-inset-top) 16px calc(92px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 16px}.brand{font-weight:900;letter-spacing:2px;font-size:19px}.brand span{color:var(--purple)}.date{color:var(--muted);font-size:12px}
+h1{font-size:27px;margin:8px 0 3px} .sub{color:var(--muted);font-size:13px}
+.card{background:linear-gradient(145deg,#171d31,#101524);border:1px solid var(--line);border-radius:23px;padding:18px;margin-top:15px;box-shadow:0 12px 35px #0003}
+.clockrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.time{font-size:37px;font-weight:800;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}.datefull{font-size:12px;color:var(--muted);margin-top:2px}
+.pill{font-size:11px;padding:7px 10px;border-radius:99px;background:#282344;color:#c9bcff}
+.progress{height:7px;background:#292f49;border-radius:10px;overflow:hidden;margin:16px 0 10px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--cyan));border-radius:10px;transition:width .4s}
+.statline{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.statline b{color:var(--text);font-weight:650}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:23px 2px 10px}.sectionhead h2{font-size:17px;margin:0}.smallbtn{border:1px solid #49416d;background:#211c3a;color:#d7ceff;border-radius:11px;padding:8px 11px;font-weight:650}
+.days{display:flex;gap:7px;overflow:auto;padding:2px 0 8px;scrollbar-width:none}.day{flex:1;min-width:43px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:14px;padding:9px 4px;text-align:center}.day strong{display:block;color:inherit;font-size:13px}.day small{font-size:10px}.day.active{background:var(--purple);border-color:var(--purple);color:white}
+.lesson{display:flex;align-items:center;gap:12px;padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:16px;margin:8px 0}.lesson.now{border-color:var(--purple);background:#211d39}.stripe{width:4px;height:39px;border-radius:5px;background:var(--purple);flex:none}.lesson:nth-child(3n) .stripe{background:var(--cyan)}.lesson:nth-child(4n) .stripe{background:#ffb86b}
+.linfo{flex:1;min-width:0}.lname{font-weight:700}.ltime{font-size:12px;color:var(--muted);margin-top:3px}.tag{font-size:10px;color:#c9bcff;background:#292344;padding:5px 7px;border-radius:8px}
+.empty{text-align:center;color:var(--muted);padding:25px 10px;background:var(--panel);border:1px dashed var(--line);border-radius:16px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d101cf2;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.navinner{display:flex;max-width:520px;width:100%;justify-content:space-around}.navbtn{border:0;background:none;color:var(--muted);font:inherit;font-size:11px;padding:5px 18px}.navbtn span{display:block;font-size:20px;margin-bottom:2px}.navbtn.active{color:#c9bcff}
+.view{display:none}.view.active{display:block}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:10}.modal.show{display:flex}.sheet{width:min(520px,100%);background:#151a2b;border:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}.sheet h2{margin:0 0 15px}.field{display:block;margin:12px 0;color:var(--muted);font-size:12px}.field input,.field select{display:block;width:100%;margin-top:6px;background:#0c1020;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--text);font:inherit}.actions{display:flex;gap:9px;margin-top:17px}.primary,.secondary,.danger{border:0;border-radius:12px;padding:12px 15px;font:inherit;font-weight:700}.primary{background:var(--purple);color:white;flex:1}.secondary{background:#292f49;color:var(--text)}.danger{background:#492235;color:#ffb1c1}
+.listedit{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.listedit small{display:block;color:var(--muted);margin-top:3px}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">СЕГО<span>ДНИК</span></div><div class="date" id="topdate"></div></header>
+<section id="home" class="view active">
+<h1>Твой день</h1><div class="sub" id="greeting">Всё под контролем.</div>
+<div class="card">
+ <div class="clockrow"><div><div class="time" id="clock">00:00:00</div><div class="datefull" id="fullDate"></div></div><div class="pill" id="status">ЗАГРУЗКА</div></div>
+ <div class="progress"><div class="bar" id="progress"></div></div>
+ <div class="statline"><span id="progressLabel">До следующего урока</span><b id="countdown">—</b></div>
+</div>
+<div class="sectionhead"><h2>Расписание</h2><button class="smallbtn" onclick="openEditor()">Изменить</button></div>
+<div class="days" id="days"></div>
+<div id="lessons"></div>
+</section>
+<section id="clockview" class="view">
+<h1>Часы уроков</h1><div class="sub">Нажми на урок, чтобы посмотреть время.</div>
+<div class="card"><div class="time" id="clockBig">00:00:00</div><div class="datefull" id="clockDate"></div></div>
+<div id="clockLessons"></div>
+</section>
+<section id="settings" class="view">
+<h1>Настройки</h1><div class="sub">Расписание хранится только на этом телефоне.</div>
+<div class="card">
+ <div class="sectionhead" style="margin:0 0 12px"><h2>Управление</h2></div>
+ <button class="smallbtn" style="width:100%;margin:4px 0" onclick="openEditor()">Редактировать расписание</button>
+ <button class="smallbtn" style="width:100%;margin:4px 0" onclick="exportData()">Скачать резервную копию</button>
+ <button class="smallbtn" style="width:100%;margin:4px 0" onclick="document.getElementById('importFile').click()">Загрузить резервную копию</button>
+ <input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)">
+ <p class="note">Данные сохраняются в памяти браузера. Не очищай данные Chrome, иначе расписание может удалиться. Для установки отдельным APK потребуется Android-сборка.</p>
+</div>
+</section>
+</div>
+<nav><div class="navinner">
+<button class="navbtn active" data-view="home"><span>⌂</span>Главная</button>
+<button class="navbtn" data-view="clockview"><span>◷</span>Часы</button>
+<button class="navbtn" data-view="settings"><span>⚙</span>Настройки</button>
+</div></nav>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">
+<h2 id="modalTitle">Расписание</h2>
+<div id="editorList"></div>
+<div class="actions"><button class="secondary" onclick="closeModal()">Закрыть</button><button class="primary" onclick="newLesson()">＋ Добавить урок</button></div>
+</div></div>
+<div class="modal" id="formModal" onclick="if(event.target===this)closeForm()"><div class="sheet">
+<h2 id="formTitle">Новый урок</h2>
+<label class="field">Название предмета<input id="subject" maxlength="50" placeholder="Например, математика"></label>
+<label class="field">День недели<select id="weekday"><option value="1">Понедельник</option><option value="2">Вторник</option><option value="3">Среда</option><option value="4">Четверг</option><option value="5">Пятница</option><option value="6">Суббота</option><option value="0">Воскресенье</option></select></label>
+<div style="display:flex;gap:10px"><label class="field" style="flex:1">Начало<input id="start" type="time" value="08:00"></label><label class="field" style="flex:1">Конец<input id="end" type="time" value="08:45"></label></div>
+<div class="actions"><button class="secondary" onclick="closeForm()">Отмена</button><button class="primary" onclick="saveLesson()">Сохранить</button></div>
+</div></div>
+<script>
+const names=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'], full=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const defaultSchedule={1:[['Математика','08:00','08:45'],['Русский язык','08:55','09:40'],['История','09:50','10:35'],['Английский язык','10:45','11:30']],2:[['Алгебра','08:00','08:45'],['Физика','08:55','09:40'],['Биология','09:50','10:35']],3:[['Геометрия','08:00','08:45'],['Казахский язык','08:55','09:40'],['Информатика','09:50','10:35']],4:[['Химия','08:00','08:45'],['Литература','08:55','09:40'],['География','09:50','10:35']],5:[['Физкультура','08:00','08:45'],['История','08:55','09:40'],['Английский язык','09:50','10:35']],6:[],0:[]};
+let schedule;try{schedule=JSON.parse(localStorage.getItem('segodnik_schedule'))||defaultSchedule}catch(e){schedule=defaultSchedule}
+let selected=new Date().getDay(), editIndex=null;
+function save(){localStorage.setItem('segodnik_schedule',JSON.stringify(schedule))}
+function mins(t){let [h,m]=t.split(':').map(Number);return h*60+m}
+function fmtDate(d){return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'long'})}
+function renderDays(){document.getElementById('days').innerHTML=names.map((n,i)=>`<button class="day ${selected===i?'active':''}" onclick="selected=${i};render()"><strong>${n}</strong><small>${i===new Date().getDay()?'сегодня':i+1}</small></button>`).join('')}
+function renderLessons(target='lessons',day=selected){let arr=(schedule[day]||[]).slice().sort((a,b)=>mins(a[1])-mins(b[1]));let now=new Date(), cur=now.getHours()*60+now.getMinutes(), today=day===now.getDay();
+let html=arr.length?arr.map((l,i)=>{let active=today&&cur>=mins(l[1])&&cur<mins(l[2]);return `<div class="lesson ${active?'now':''}" ${target==='clockLessons'?`onclick="alert('${l[0]}: ${l[1]}–${l[2]}')"`:''}><div class="stripe"></div><div class="linfo"><div class="lname">${esc(l[0])}</div><div class="ltime">${l[1]} — ${l[2]}</div></div>${active?'<span class="tag">СЕЙЧАС</span>':''}</div>`}).join(''):'<div class="empty">На этот день уроков нет</div>';document.getElementById(target).innerHTML=html}
+function render(){renderDays();renderLessons();renderLessons('clockLessons',new Date().getDay());}
+function updateClock(){let d=new Date(),t=d.toLocaleTimeString('ru-RU');['clock','clockBig'].forEach(id=>document.getElementById(id).textContent=t);document.getElementById('topdate').textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});document.getElementById('fullDate').textContent=fmtDate(d);document.getElementById('clockDate').textContent=fmtDate(d);
+let arr=(schedule[d.getDay()]||[]).slice().sort((a,b)=>mins(a[1])-mins(b[1])),m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,cur=arr.find(x=>m>=mins(x[1])&&m<mins(x[2])),next=arr.find(x=>mins(x[1])>m),status=document.getElementById('status'),label=document.getElementById('progressLabel'),count=document.getElementById('countdown'),bar=document.getElementById('progress');
+if(cur){let total=mins(cur[2])-mins(cur[1]),elapsed=m-mins(cur[1]);status.textContent='ИДЁТ УРОК';label.textContent=cur[0]+' · до конца';count.textContent=left(mins(cur[2])-m);bar.style.width=(elapsed/total*100)+'%'}
+else if(next){status.textContent='СКОРО УРОК';label.textContent='До '+next[0];count.textContent=left(mins(next[1])-m);bar.style.width='0%'}
+else{status.textContent='СВОБОДНО';label.textContent='Уроков больше нет';count.textContent='Отдыхай';bar.style.width='0%'}
+if(d.getDay()!==selected&&document.querySelector('.day.active')&&selected===new Date(d.getTime()-1000).getDay()){selected=d.getDay();render()}
+}
+function left(x){x=Math.max(0,Math.floor(x));return `${Math.floor(x/60)} ч ${String(x%60).padStart(2,'0')} мин`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openEditor(){document.getElementById('modal').classList.add('show');renderEditor()}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function renderEditor(){let all=[];Object.keys(schedule).forEach(day=>(schedule[day]||[]).forEach((l,i)=>all.push({day,i,l})));all.sort((a,b)=>Number(a.day)-Number(b.day)||mins(a.l[1])-mins(b.l[1]));document.getElementById('editorList').innerHTML=all.length?all.map(x=>`<div class="listedit"><div><b>${esc(x.l[0])}</b><small>${full[+x.day]} · ${x.l[1]}–${x.l[2]}</small></div><div style="display:flex;gap:6px"><button class="smallbtn" onclick="editLesson(${x.day},${x.i})">✎</button><button class="danger" onclick="deleteLesson(${x.day},${x.i})">×</button></div></div>`).join(''):'<div class="empty">Добавь первый урок</div>'}
+function newLesson(){editIndex=null;document.getElementById('formTitle').textContent='Новый урок';document.getElementById('subject').value='';document.getElementById('weekday').value=selected;document.getElementById('start').value='08:00';document.getElementById('end').value='08:45';document.getElementById('formModal').classList.add('show')}
+function editLesson(d,i){editIndex={d,i};let l=schedule[d][i];document.getElementById('formTitle').textContent='Изменить урок';document.getElementById('subject').value=l[0];document.getElementById('weekday').value=d;document.getElementById('start').value=l[1];document.getElementById('end').value=l[2];document.getElementById('formModal').classList.add('show')}
+function closeForm(){document.getElementById('formModal').classList.remove('show')}
+function saveLesson(){let name=document.getElementById('subject').value.trim(),d=+document.getElementById('weekday').value,s=document.getElementById('start').value,e=document.getElementById('end').value;if(!name||!s||!e||mins(e)<=mins(s)){alert('Проверь название и время урока.');return}if(editIndex){schedule[editIndex.d].splice(editIndex.i,1)}(schedule[d]??=[]).push([name,s,e]);save();closeForm();renderEditor();render()}
+function deleteLesson(d,i){if(confirm('Удалить этот урок?')){schedule[d].splice(i,1);save();renderEditor();render()}}
+function exportData(){let blob=new Blob([JSON.stringify(schedule,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='segodnik-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!v||typeof v!=='object')throw 0;schedule=v;save();render();alert('Расписание загружено')}catch(_){alert('Не удалось прочитать файл')}};r.readAsText(f);e.target.value=''}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view))}));
+render();updateClock();setInterval(updateClock,1000);
+</script>
+</body></html>
